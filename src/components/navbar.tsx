@@ -93,7 +93,7 @@ export default function Navbar() {
 
   return (
     <m.nav
-      initial={{ y: -100, opacity: 0 }}
+      initial={false}
       animate={{ y: isHidden ? -110 : 0, opacity: isHidden ? 0 : 1 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed top-0 left-0 right-0 z-[100] flex justify-center ${

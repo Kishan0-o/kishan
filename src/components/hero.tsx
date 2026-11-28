@@ -1,6 +1,5 @@
 "use client";
 
-import { m } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import MagneticButton from "./magnetic-button";
 
@@ -31,55 +30,30 @@ export default function Hero() {
 
             <div className="relative z-10 text-center px-4 md:px-8 max-w-6xl mx-auto w-full">
                 {/* Badge */}
-                <m.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
-                    className="inline-block mb-8 md:mb-10 w-full"
-                >
+                <div className="inline-block mb-8 md:mb-10 w-full">
                     <div className="inline-flex items-center px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-xl text-xs sm:text-sm font-medium text-blue-300 tracking-[0.2em] shadow-[0_0_30px_rgba(59,130,246,0.15)] uppercase">
                         <span className="w-1.5 h-1.5 rounded-full bg-blue-400 mr-2 animate-pulse" />
                         Video Editor — Available for Hire
                     </div>
-                </m.div>
+                </div>
 
                 {/* Main Title */}
                 <h1 className="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter text-white mb-8 leading-[0.9] w-full flex flex-col items-center">
-                    <m.span
-                        initial={{ opacity: 0, y: 36 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.65, ease: [0.25, 1, 0.5, 1], delay: 0.05 }}
-                        className="block w-full bg-gradient-to-b from-white via-white/90 to-white/40 bg-clip-text text-transparent drop-shadow-sm pb-2"
-                    >
+                    <span className="block w-full bg-gradient-to-b from-white via-white/90 to-white/40 bg-clip-text text-transparent drop-shadow-sm pb-2">
                         KISHAN
-                    </m.span>
-                    <m.span
-                        initial={{ opacity: 0, y: 24 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.65, ease: [0.25, 1, 0.5, 1], delay: 0.15 }}
-                        className="block w-full text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 pb-4 filter drop-shadow-[0_0_30px_rgba(59,130,246,0.25)]"
-                    >
+                    </span>
+                    <span className="block w-full text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 pb-4 filter drop-shadow-[0_0_30px_rgba(59,130,246,0.25)]">
                         KUMAR
-                    </m.span>
+                    </span>
                 </h1>
 
                 {/* Subtitle */}
-                <m.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.6, ease: [0.25, 1, 0.5, 1] }}
-                    className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto font-light leading-relaxed mb-12 sm:mb-16 md:px-0"
-                >
+                <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto font-light leading-relaxed mb-12 sm:mb-16 md:px-0">
                     Turning raw footage into visual stories — with precise cuts, pacing, and a touch of <span className="text-white font-medium drop-shadow-[0_0_15px_rgba(255,255,255,0.4)]">cinematic magic</span>.
-                </m.p>
+                </p>
 
                 {/* Buttons */}
-                <m.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.8, ease: [0.25, 1, 0.5, 1] }}
-                    className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 w-full max-w-md mx-auto sm:max-w-none"
-                >
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 w-full max-w-md mx-auto sm:max-w-none">
                     <MagneticButton>
                         <a
                             href="#projects"
@@ -100,16 +74,11 @@ export default function Hero() {
                             Contact Me
                         </a>
                     </MagneticButton>
-                </m.div>
+                </div>
             </div>
 
             {/* Scroll Indicator */}
-            <m.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.5, duration: 1.5 }}
-                className="absolute bottom-8 sm:bottom-12 left-1/2 -translate-x-1/2"
-            >
+            <div className="absolute bottom-8 sm:bottom-12 left-1/2 -translate-x-1/2">
                 <button
                     onClick={scrollToProjects}
                     className="flex flex-col items-center gap-3 text-white/40 hover:text-white transition-colors duration-500"
@@ -117,7 +86,7 @@ export default function Hero() {
                     <span className="text-[9px] sm:text-[10px] tracking-[0.3em] uppercase font-medium">Scroll</span>
                     <ArrowDown className="animate-bounce" size={18} strokeWidth={1.5} />
                 </button>
-            </m.div>
+            </div>
         </section>
     );
 }

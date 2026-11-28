@@ -7,6 +7,8 @@ import {
   getCategoriesWithCountFromProjects,
 } from "@/lib/helper";
 
+export const revalidate = 60;
+
 async function ProjectsSectionContent() {
   const allProjects = await getMergedProjects();
   const categories = getCategoriesWithCountFromProjects(allProjects);
