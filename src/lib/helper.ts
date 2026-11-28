@@ -12,12 +12,19 @@ export const extractYouTubeId = (url: string): string | null => {
   return match ? match[1] : null;
 };
 
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
+}
+
 // Returns merged video projects sorted newest-first
 export const getMergedProjects = async (): Promise<VideoProject[]> => {
   try {
     const [extraProjects, hiddenIds] = await Promise.all([
-      getExtraProjects().catch(() => []),
-      getHiddenProjectIds().catch(() => []),
+      withTimeout(getExtraProjects().catch(() => []), 1200, []),
+      withTimeout(getHiddenProjectIds().catch(() => []), 1200, []),
     ]);
     const hiddenSet = new Set(hiddenIds);
 

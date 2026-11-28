@@ -7,11 +7,13 @@ import {
   getCategoriesWithCountFromProjects,
 } from "@/lib/helper";
 
-export default async function HomePage() {
-  // Fetch all local video projects on the server
+async function ProjectsSectionContent() {
   const allProjects = await getMergedProjects();
   const categories = getCategoriesWithCountFromProjects(allProjects);
+  return <ProjectGrid initialCategories={categories} initialProjects={allProjects} />;
+}
 
+export default function HomePage() {
   return (
     <div className="min-h-screen relative overflow-x-clip">
       <Hero />
@@ -38,7 +40,7 @@ export default async function HomePage() {
           </div>
 
           <Suspense fallback={<div className="text-center py-20 text-gray-400">Loading videos...</div>}>
-            <ProjectGrid initialCategories={categories} initialProjects={allProjects} />
+            <ProjectsSectionContent />
           </Suspense>
         </div>
       </section>
