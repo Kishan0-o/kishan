@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import MouseMoveEffect from "@/components/mouse-move-effect";
 import Hero from "@/components/hero";
 import GlassmorphismCard from "@/components/glassmorphism-card";
 import ProjectGrid from "@/components/project-grid";
@@ -14,13 +13,11 @@ export default async function HomePage() {
   const categories = getCategoriesWithCountFromProjects(allProjects);
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      <MouseMoveEffect />
-
+    <div className="min-h-screen relative overflow-x-clip">
       <Hero />
 
       {/* Projects Section */}
-      <section id="projects" className="py-20 px-4 sm:px-6">
+      <section id="projects" className="relative z-10 py-20 px-4 sm:px-6">
         <div className="max-w-[1380px] mx-auto">
           <div className="text-center mb-16 relative">
             {/* Spotlight Effect behind title */}
@@ -47,7 +44,7 @@ export default async function HomePage() {
       </section>
 
       {/* What I Can Do Section */}
-      <section className="py-24 px-4 sm:px-6 relative">
+      <section className="py-24 px-4 sm:px-6 relative z-10">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">

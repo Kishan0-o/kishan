@@ -23,14 +23,14 @@ const CTASection = ({
         className="relative max-w-5xl mx-auto rounded-[2rem] overflow-hidden border border-white/10 group"
       >
         {/* Glassmorphism Background */}
-        <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-3xl z-0" />
+        <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-md z-0" />
 
         {/* Subtle Gradient Overlay for Depth */}
         <div className="absolute inset-0 bg-gradient-to-br from-white/[0.05] to-transparent pointer-events-none z-0" />
 
-        {/* Animated Ambience */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-blue-900/20 blur-[120px] rounded-full animate-pulse z-0" />
-        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-900/20 blur-[100px] rounded-full z-0 opacity-50" />
+        {/* Ambient Glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[350px] bg-blue-900/20 blur-[70px] rounded-full z-0" />
+        <div className="absolute bottom-0 right-0 w-[350px] h-[350px] bg-purple-900/20 blur-[70px] rounded-full z-0 opacity-50" />
 
         {/* Noise Texture Overlay */}
         <div className="absolute inset-0 z-[1] opacity-20 pointer-events-none" style={{ backgroundImage: 'url("/noise.png")' }} />

@@ -190,7 +190,7 @@ export default function ProjectCard({
         <DeleteProjectButton
           projectId={project.id}
           projectTitle={project.video_title}
-          className="p-1.5 rounded-full bg-black/55 backdrop-blur-md text-gray-300 opacity-0 group-hover:opacity-100 hover:bg-red-600 hover:text-white transition-all duration-200"
+          className="p-1.5 rounded-full bg-black/70 text-gray-300 opacity-0 group-hover:opacity-100 hover:bg-red-600 hover:text-white transition-all duration-200"
         />
       </div>
 

@@ -433,7 +433,7 @@ export default function ReelCarouselPlayer({
       {isMulti && (
         <div
           data-no-drag
-          className={`absolute z-30 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white shadow-md ${
+          className={`absolute z-30 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-[11px] font-semibold text-white shadow-md ${
             variant === "detail" ? "top-3.5 right-3.5" : "top-3 right-11"
           }`}
         >
@@ -454,7 +454,7 @@ export default function ReelCarouselPlayer({
             goToSlide(activeIndex - 1, true);
           }}
           aria-label="Previous hook variation"
-          className={`absolute left-2 top-1/2 -translate-y-1/2 z-30 w-7 h-7 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white flex items-center justify-center shadow-lg transition-opacity duration-200 cursor-pointer ${
+          className={`absolute left-2 top-1/2 -translate-y-1/2 z-30 w-7 h-7 rounded-full bg-black/75 hover:bg-black/90 border border-white/15 text-white flex items-center justify-center shadow-lg transition-opacity duration-200 cursor-pointer ${
             variant === "detail" || isHovered
               ? "opacity-100"
               : "opacity-0 group-hover:opacity-100"
@@ -473,7 +473,7 @@ export default function ReelCarouselPlayer({
             goToSlide(activeIndex + 1, true);
           }}
           aria-label="Next hook variation"
-          className={`absolute right-2 top-1/2 -translate-y-1/2 z-30 w-7 h-7 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white flex items-center justify-center shadow-lg transition-opacity duration-200 cursor-pointer ${
+          className={`absolute right-2 top-1/2 -translate-y-1/2 z-30 w-7 h-7 rounded-full bg-black/75 hover:bg-black/90 border border-white/15 text-white flex items-center justify-center shadow-lg transition-opacity duration-200 cursor-pointer ${
             variant === "detail" || isHovered
               ? "opacity-100"
               : "opacity-0 group-hover:opacity-100"
@@ -501,7 +501,7 @@ export default function ReelCarouselPlayer({
           aria-label={isMuted ? "Unmute audio" : "Mute audio"}
           className={`${
             captionExpanded ? "pointer-events-none" : "pointer-events-auto"
-          } w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/10 text-white flex items-center justify-center shadow-lg transition-transform active:scale-90 cursor-pointer`}
+          } w-8 h-8 rounded-full bg-black/75 hover:bg-black/90 border border-white/10 text-white flex items-center justify-center shadow-lg transition-transform active:scale-90 cursor-pointer`}
         >
           {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
         </button>
@@ -512,7 +512,7 @@ export default function ReelCarouselPlayer({
           aria-label={isPlaying ? "Pause video" : "Play video"}
           className={`${
             captionExpanded ? "pointer-events-none" : "pointer-events-auto"
-          } w-14 h-14 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white flex items-center justify-center shadow-2xl transition-transform hover:scale-105 active:scale-95 cursor-pointer`}
+          } w-14 h-14 rounded-full bg-black/75 hover:bg-black/90 border border-white/15 text-white flex items-center justify-center shadow-2xl transition-transform hover:scale-105 active:scale-95 cursor-pointer`}
         >
           {isPlaying ? (
             <Pause size={24} className="fill-white" />
@@ -526,7 +526,7 @@ export default function ReelCarouselPlayer({
       {isMulti && activeIndex === 0 && !hasSwiped && !captionExpanded && (
         <div
           data-no-drag
-          className={`absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/95 shadow-lg whitespace-nowrap ${
+          className={`absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/75 border border-white/15 text-[11px] font-medium text-white/95 shadow-lg whitespace-nowrap ${
             variant === "detail" ? "bottom-[98px]" : "bottom-[104px]"
           }`}
         >
@@ -546,7 +546,7 @@ export default function ReelCarouselPlayer({
         <div
           data-no-drag
           onClick={(e) => e.stopPropagation()}
-          className={`absolute left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm shadow-[0_2px_8px_rgba(0,0,0,0.45)] ${
+          className={`absolute left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 shadow-[0_2px_8px_rgba(0,0,0,0.45)] ${
             variant === "detail" ? "bottom-[66px]" : "bottom-[76px]"
           }`}
           role="tablist"

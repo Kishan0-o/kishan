@@ -106,7 +106,7 @@ export default function MouseMoveEffect() {
   // If mobile, render static gradient or nothing to save GPU
   if (isMobile) {
     return (
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
         <div className="absolute top-[-20%] left-[-20%] w-[80%] h-[80%] rounded-full bg-blue-900/10 blur-[60px]" />
         <div className="absolute bottom-[-20%] right-[-20%] w-[80%] h-[80%] rounded-full bg-purple-900/10 blur-[60px]" />
       </div>
@@ -117,7 +117,7 @@ export default function MouseMoveEffect() {
     <>
       {/* Base Ambient Glow */}
       <div
-        className="fixed inset-0 z-0 pointer-events-none opacity-20"
+        className="fixed inset-0 -z-10 pointer-events-none opacity-20"
         style={{
           background: 'radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.1) 0%, transparent 70%)'
         }}
@@ -126,7 +126,7 @@ export default function MouseMoveEffect() {
       {/* Layer 1 (GPU transform-only, zero background repaints) */}
       <div
         ref={layer1Ref}
-        className="pointer-events-none fixed top-0 left-0 w-[800px] h-[800px] z-0 will-change-transform"
+        className="pointer-events-none fixed top-0 left-0 w-[800px] h-[800px] -z-10 will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(29, 78, 216, 0.12) 0%, transparent 60%)'
         }}
@@ -135,7 +135,7 @@ export default function MouseMoveEffect() {
       {/* Layer 2 (GPU transform-only, zero background repaints) */}
       <div
         ref={layer2Ref}
-        className="pointer-events-none fixed top-0 left-0 w-[600px] h-[600px] z-0 will-change-transform"
+        className="pointer-events-none fixed top-0 left-0 w-[600px] h-[600px] -z-10 will-change-transform"
         style={{
           background: 'radial-gradient(circle, rgba(147, 51, 234, 0.08) 0%, transparent 60%)'
         }}
