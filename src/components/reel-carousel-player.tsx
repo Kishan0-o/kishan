@@ -141,7 +141,6 @@ export default function ReelCarouselPlayer({
           detail: latestRef.current.projectId,
         })
       );
-      setStartedSlides((prev) => ({ ...prev, [activeIndex]: true }));
       latestRef.current.onPlayingChange(true);
 
       activeVid.currentTime = 0;
@@ -154,7 +153,7 @@ export default function ReelCarouselPlayer({
         });
       });
     }
-  }, [activeIndex]);
+  }, [activeIndex, startedSlides]);
 
   // Keep active slide aligned with isPlaying & isMuted state
   useEffect(() => {
@@ -181,6 +180,10 @@ export default function ReelCarouselPlayer({
 
       setHasSwiped(true);
       pendingAutoPlayRef.current = autoPlay;
+      if (autoPlay) {
+        setStartedSlides((prev) => (prev[clamped] ? prev : { ...prev, [clamped]: true }));
+        latestRef.current.onPlayingChange(true);
+      }
       latestRef.current.onProgressChange?.(0, 0, 0);
 
       const currentVid = videoRefs.current[activeIndex];

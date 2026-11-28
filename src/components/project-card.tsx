@@ -163,7 +163,7 @@ export default function ProjectCard({
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black isolate group select-none transition-all duration-300 border border-white/10 hover:border-white/25 shadow-xl shadow-black/40"
+      className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black group select-none transition-colors duration-300 border border-white/10 hover:border-white/25 shadow-xl shadow-black/40"
     >
       {/* 9:16 Single / Carousel Reel Player */}
       <div className="absolute inset-0 w-full h-full">

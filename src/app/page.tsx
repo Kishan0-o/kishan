@@ -17,7 +17,7 @@ async function ProjectsSectionContent() {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen relative overflow-x-clip">
+    <div className="min-h-screen relative">
       <Hero />
 
       {/* Projects Section */}
@@ -25,7 +25,13 @@ export default function HomePage() {
         <div className="max-w-[1380px] mx-auto">
           <div className="text-center mb-16 relative">
             {/* Spotlight Effect behind title */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-blue-500/20 blur-[100px] rounded-full pointer-events-none" />
+            <div
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[260px] rounded-full pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, transparent 70%)",
+              }}
+            />
 
             <h2 className="text-5xl md:text-7xl font-bold mb-6 text-white tracking-tight relative z-10">
               <span className="bg-gradient-to-r from-white via-blue-100 to-gray-400 bg-clip-text text-transparent">

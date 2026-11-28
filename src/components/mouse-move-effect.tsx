@@ -103,13 +103,16 @@ export default function MouseMoveEffect() {
     };
   }, [isMobile]);
 
-  // If mobile, render static gradient or nothing to save GPU
+  // If mobile, render lightweight radial gradient (zero CSS blur filter VRAM)
   if (isMobile) {
     return (
-      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-20%] left-[-20%] w-[80%] h-[80%] rounded-full bg-blue-900/10 blur-[60px]" />
-        <div className="absolute bottom-[-20%] right-[-20%] w-[80%] h-[80%] rounded-full bg-purple-900/10 blur-[60px]" />
-      </div>
+      <div
+        className="fixed inset-0 -z-10 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle at 15% 15%, rgba(30, 58, 138, 0.14), transparent 50%), radial-gradient(circle at 85% 85%, rgba(88, 28, 135, 0.14), transparent 50%)",
+        }}
+      />
     );
   }
 

@@ -20,12 +20,16 @@ export default function Hero() {
     };
 
     return (
-        <section className="relative h-screen min-h-[800px] flex items-center justify-center overflow-hidden">
-            {/* Background Ambience - Deepened and refined */}
+        <section className="relative min-h-[100svh] pt-24 pb-16 flex items-center justify-center overflow-hidden">
+            {/* Background Ambience - Pure radial gradients (zero GPU blur texture cost) */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[700px] bg-blue-900/15 rounded-[100%] blur-[80px]" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[700px] h-[500px] bg-purple-900/10 rounded-full blur-[80px]" />
-                <div className="absolute top-[20%] left-[-10%] w-[500px] h-[500px] bg-indigo-900/10 rounded-full blur-[80px]" />
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        background:
+                            "radial-gradient(ellipse 65% 50% at 50% 42%, rgba(30, 58, 138, 0.22), transparent 70%), radial-gradient(circle at 85% 85%, rgba(88, 28, 135, 0.16), transparent 50%), radial-gradient(circle at 10% 20%, rgba(49, 46, 129, 0.16), transparent 50%)",
+                    }}
+                />
             </div>
 
             <div className="relative z-10 text-center px-4 md:px-8 max-w-6xl mx-auto w-full">

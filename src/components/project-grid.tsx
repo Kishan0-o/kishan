@@ -71,12 +71,7 @@ export default function ProjectGrid({
   return (
     <>
       {/* Category Tabs */}
-      <m.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="flex flex-wrap justify-center items-center gap-3 mb-12"
-      >
+      <div className="flex flex-wrap justify-center items-center gap-3 mb-12">
         {orderedCategories.map(({ category }) => (
           <button
             key={category}
@@ -93,27 +88,18 @@ export default function ProjectGrid({
             {category}
           </button>
         ))}
-      </m.div>
+      </div>
 
       {/* Projects Grid */}
       {displayedProjects.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-          {displayedProjects.map((project, index) => (
-            <m.div
-              key={project.id}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.35,
-                ease: "easeOut",
-                delay: Math.min((index % ITEMS_PER_PAGE) * 0.03, 0.24),
-              }}
-            >
+          {displayedProjects.map((project) => (
+            <div key={project.id}>
               <ProjectCard
                 project={project}
                 activeCategory={selectedCategory}
               />
-            </m.div>
+            </div>
           ))}
         </div>
       ) : (
