@@ -1,9 +1,22 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
-import { X, Loader2, Lock, Check, Upload, Link2, Film } from "lucide-react";
+import {
+  X,
+  Loader2,
+  Lock,
+  Check,
+  Upload,
+  Link2,
+  Film,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpToLine,
+  FolderKanban,
+} from "lucide-react";
+import type { VideoProject } from "@/types/videos";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +54,7 @@ const CLIENT_PRESETS: { name: string; image: string }[] = [
 ];
 
 type Step = "password" | "form";
+type ModalTab = "add" | "manage";
 type SourceMode = "upload" | "link";
 
 interface AddProjectModalProps {
@@ -162,6 +176,7 @@ export default function AddProjectModal({ isOpen, onClose }: AddProjectModalProp
   };
 
   const [step, setStep] = useState<Step>(getInitialStep);
+  const [modalTab, setModalTab] = useState<ModalTab>("add");
   const [sourceMode, setSourceMode] = useState<SourceMode>("upload");
   const [password, setPassword] = useState(() => getStoredAdminPassword() || "");
   const [submitting, setSubmitting] = useState(false);
@@ -169,6 +184,13 @@ export default function AddProjectModal({ isOpen, onClose }: AddProjectModalProp
   const [statusText, setStatusText] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [checkingPassword, setCheckingPassword] = useState(false);
+
+  const [manageProjects, setManageProjects] = useState<VideoProject[]>([]);
+  const [manageLoading, setManageLoading] = useState(false);
+  const [manageSaving, setManageSaving] = useState(false);
+  const [manageFilter, setManageFilter] = useState<string>("All");
+  const [expandedCatId, setExpandedCatId] = useState<string | null>(null);
+  const [manageDirty, setManageDirty] = useState(false);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [posterBlob, setPosterBlob] = useState<Blob | null>(null);
@@ -191,9 +213,123 @@ export default function AddProjectModal({ isOpen, onClose }: AddProjectModalProp
   const [extraSoftware, setExtraSoftware] = useState<string[]>([]);
 
   const handleClose = () => {
-    if (submitting) return;
+    if (submitting || manageSaving) return;
     setPasswordError("");
     onClose();
+  };
+
+  useEffect(() => {
+    if (!isOpen || step !== "form" || modalTab !== "manage") return;
+    let cancelled = false;
+    setManageLoading(true);
+    fetch("/api/projects/manage")
+      .then((r) => r.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data.projects)) {
+          setManageProjects(data.projects);
+          setManageDirty(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) toast.error("Failed to load projects.");
+      })
+      .finally(() => {
+        if (!cancelled) setManageLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, step, modalTab]);
+
+  const filteredManageProjects = useMemo(() => {
+    if (manageFilter === "All") return manageProjects;
+    return manageProjects.filter((p) => p.category.includes(manageFilter));
+  }, [manageProjects, manageFilter]);
+
+  const moveProjectInManage = (id: string, direction: "up" | "down" | "top") => {
+    setManageProjects((prev) => {
+      const visibleIds =
+        manageFilter === "All"
+          ? prev.map((p) => p.id)
+          : prev.filter((p) => p.category.includes(manageFilter)).map((p) => p.id);
+      const visIdx = visibleIds.indexOf(id);
+      if (visIdx === -1) return prev;
+
+      let targetVisIdx = visIdx;
+      if (direction === "up" && visIdx > 0) targetVisIdx = visIdx - 1;
+      else if (direction === "down" && visIdx < visibleIds.length - 1)
+        targetVisIdx = visIdx + 1;
+      else if (direction === "top" && visIdx > 0) targetVisIdx = 0;
+      else return prev;
+
+      const globalFrom = prev.findIndex((p) => p.id === id);
+      const targetId = visibleIds[targetVisIdx];
+      const globalTo = prev.findIndex((p) => p.id === targetId);
+      if (globalFrom === -1 || globalTo === -1) return prev;
+
+      const next = [...prev];
+      const [moved] = next.splice(globalFrom, 1);
+      next.splice(globalTo, 0, moved);
+      return next;
+    });
+    setManageDirty(true);
+  };
+
+  const toggleProjectCategoryInManage = (projectId: string, cat: string) => {
+    setManageProjects((prev) =>
+      prev.map((p) => {
+        if (p.id !== projectId) return p;
+        const has = p.category.includes(cat);
+        if (has && p.category.length <= 1) {
+          toast.error("Keep at least 1 category on each video.");
+          return p;
+        }
+        return {
+          ...p,
+          category: has
+            ? p.category.filter((c) => c !== cat)
+            : [...p.category, cat],
+        };
+      })
+    );
+    setManageDirty(true);
+  };
+
+  const handleSaveManage = async () => {
+    setManageSaving(true);
+    try {
+      const order = manageProjects.map((p) => p.id);
+      const categoryOverrides: Record<string, string[]> = {};
+      for (const p of manageProjects) {
+        categoryOverrides[p.id] = p.category;
+      }
+
+      const res = await fetch("/api/projects/manage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password, order, categoryOverrides }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          clearStoredAdminPassword();
+          setStep("password");
+          setPasswordError("Incorrect password. Try again.");
+        } else {
+          toast.error(data.error || "Failed to save changes.");
+        }
+        return;
+      }
+
+      toast.success("Order & categories saved!");
+      setManageDirty(false);
+      router.refresh();
+    } catch {
+      toast.error("Couldn't reach the server. Try again.");
+    } finally {
+      setManageSaving(false);
+    }
   };
 
   const handlePasswordCheck = async () => {
@@ -494,11 +630,13 @@ export default function AddProjectModal({ isOpen, onClose }: AddProjectModalProp
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0a0a0a] p-6 shadow-2xl"
+            className={`relative w-full ${
+              step === "form" && modalTab === "manage" ? "max-w-lg" : "max-w-md"
+            } max-h-[85vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0a0a0a] p-6 shadow-2xl`}
           >
             <button
               onClick={handleClose}
-              disabled={submitting}
+              disabled={submitting || manageSaving}
               className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors disabled:opacity-40"
               aria-label="Close"
             >
@@ -544,6 +682,195 @@ export default function AddProjectModal({ isOpen, onClose }: AddProjectModalProp
 
             {step === "form" && (
               <div className="space-y-4">
+                {/* Top Modal Mode Tabs: Add Video vs Reorder & Move */}
+                <div className="flex items-center gap-2 pr-8">
+                  <button
+                    type="button"
+                    disabled={submitting || manageSaving}
+                    onClick={() => setModalTab("add")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                      modalTab === "add"
+                        ? "bg-white text-black"
+                        : "bg-white/5 text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    <Upload size={13} />
+                    Add Video
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting || manageSaving}
+                    onClick={() => setModalTab("manage")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                      modalTab === "manage"
+                        ? "bg-white text-black"
+                        : "bg-white/5 text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    <FolderKanban size={13} />
+                    Reorder &amp; Move
+                  </button>
+                </div>
+
+                {modalTab === "manage" ? (
+                  <div className="space-y-3">
+                    {/* Category Filter */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {["All", ...CATEGORY_OPTIONS].map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setManageFilter(cat)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                            manageFilter === cat
+                              ? "bg-white text-black border-white"
+                              : "bg-white/5 text-gray-400 border-white/10 hover:text-white"
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+
+                    {manageLoading ? (
+                      <div className="py-12 text-center text-gray-400 text-sm flex items-center justify-center gap-2">
+                        <Loader2 size={16} className="animate-spin" />
+                        Loading videos...
+                      </div>
+                    ) : filteredManageProjects.length === 0 ? (
+                      <div className="py-10 text-center text-gray-500 text-sm">
+                        No videos in {manageFilter}.
+                      </div>
+                    ) : (
+                      <div className="space-y-2 max-h-[48vh] overflow-y-auto pr-1">
+                        {filteredManageProjects.map((proj, idx) => {
+                          const catOpen = expandedCatId === proj.id;
+                          return (
+                            <div
+                              key={proj.id}
+                              className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 space-y-2"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <span className="text-[11px] font-mono text-gray-500 w-5 text-center shrink-0">
+                                  {idx + 1}
+                                </span>
+                                <div className="w-8 h-12 rounded-md overflow-hidden bg-black shrink-0 border border-white/10">
+                                  {proj.cover_image &&
+                                  (proj.cover_image.startsWith("/") ||
+                                    proj.cover_image.startsWith("http")) ? (
+                                    <img
+                                      src={proj.cover_image}
+                                      alt={proj.video_title}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-gray-500">
+                                      <Film size={14} />
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-xs font-medium text-white truncate">
+                                    {proj.video_title}
+                                  </p>
+                                  <p className="text-[10px] text-gray-400 truncate">
+                                    {proj.client_name} · {proj.category.join(", ")}
+                                  </p>
+                                </div>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    title="Move to top"
+                                    disabled={idx === 0}
+                                    onClick={() => moveProjectInManage(proj.id, "top")}
+                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300 disabled:opacity-25 cursor-pointer"
+                                  >
+                                    <ArrowUpToLine size={13} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Move up"
+                                    disabled={idx === 0}
+                                    onClick={() => moveProjectInManage(proj.id, "up")}
+                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300 disabled:opacity-25 cursor-pointer"
+                                  >
+                                    <ArrowUp size={13} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Move down"
+                                    disabled={idx === filteredManageProjects.length - 1}
+                                    onClick={() => moveProjectInManage(proj.id, "down")}
+                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300 disabled:opacity-25 cursor-pointer"
+                                  >
+                                    <ArrowDown size={13} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedCatId(catOpen ? null : proj.id)
+                                    }
+                                    className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition-colors cursor-pointer ${
+                                      catOpen
+                                        ? "bg-white text-black border-white"
+                                        : "bg-white/5 text-gray-300 border-white/10 hover:bg-white/15"
+                                    }`}
+                                  >
+                                    Move
+                                  </button>
+                                </div>
+                              </div>
+
+                              {catOpen && (
+                                <div className="pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
+                                  {CATEGORY_OPTIONS.map((cat) => {
+                                    const active = proj.category.includes(cat);
+                                    return (
+                                      <button
+                                        key={cat}
+                                        type="button"
+                                        onClick={() =>
+                                          toggleProjectCategoryInManage(proj.id, cat)
+                                        }
+                                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                                          active
+                                            ? "bg-white text-black border-white"
+                                            : "bg-white/5 text-gray-400 border-white/10 hover:text-white"
+                                        }`}
+                                      >
+                                        {active && <Check size={10} strokeWidth={3} />}
+                                        {cat}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <Button
+                      onClick={handleSaveManage}
+                      disabled={manageSaving || !manageDirty}
+                      className="w-full bg-white text-black hover:bg-gray-200 disabled:opacity-50"
+                    >
+                      {manageSaving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Saving...
+                        </>
+                      ) : manageDirty ? (
+                        "Save Order & Categories"
+                      ) : (
+                        "No Changes Yet"
+                      )}
+                    </Button>
+                  </div>
+                ) : (
+                  <>
                 <h3 className="text-lg font-semibold text-white">
                   Add New Project
                 </h3>
@@ -837,6 +1164,8 @@ export default function AddProjectModal({ isOpen, onClose }: AddProjectModalProp
                     "Add Project"
                   )}
                 </Button>
+                  </>
+                )}
               </div>
             )}
           </m.div>

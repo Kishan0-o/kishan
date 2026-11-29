@@ -1,7 +1,12 @@
 import { clientsData } from "@/db/clients";
 import { allVideoProjects } from "@/db/projects";
 import { Client, VideoProject } from "@/types/videos";
-import { getExtraProjects, getHiddenProjectIds } from "@/lib/kv";
+import {
+  getExtraProjects,
+  getHiddenProjectIds,
+  getProjectOrder,
+  getCategoryOverrides,
+} from "@/lib/kv";
 
 // Pulls the YouTube video ID out of a full URL (watch/embed/shorts/youtu.be)
 export const extractYouTubeId = (url: string): string | null => {
@@ -19,32 +24,55 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
   ]);
 }
 
-// Returns merged video projects sorted newest-first
+// Returns merged video projects sorted by custom order (if set), then newest-first
 export const getMergedProjects = async (): Promise<VideoProject[]> => {
   try {
-    const [extraProjects, hiddenIds] = await Promise.all([
-      withTimeout(getExtraProjects().catch(() => []), 1200, []),
-      withTimeout(getHiddenProjectIds().catch(() => []), 1200, []),
-    ]);
+    const [extraProjects, hiddenIds, customOrder, categoryOverrides] =
+      await Promise.all([
+        withTimeout(getExtraProjects().catch(() => []), 1200, []),
+        withTimeout(getHiddenProjectIds().catch(() => []), 1200, []),
+        withTimeout(getProjectOrder().catch(() => []), 1200, []),
+        withTimeout(
+          getCategoryOverrides().catch(() => ({} as Record<string, string[]>)),
+          1200,
+          {} as Record<string, string[]>
+        ),
+      ]);
     const hiddenSet = new Set(hiddenIds);
 
-    const merged = [...extraProjects, ...allVideoProjects]
-      .filter((p) => !hiddenSet.has(p.id));
+    const merged = [...extraProjects, ...allVideoProjects].filter(
+      (p) => !hiddenSet.has(p.id)
+    );
 
-    // Deduplicate by ID
+    // Deduplicate by ID and apply any category overrides
     const seen = new Set<string>();
     const unique: VideoProject[] = [];
     for (const p of merged) {
       if (!seen.has(p.id)) {
         seen.add(p.id);
-        unique.push(p);
+        const overriddenCats = categoryOverrides[p.id];
+        unique.push(
+          Array.isArray(overriddenCats) && overriddenCats.length > 0
+            ? { ...p, category: overriddenCats }
+            : p
+        );
       }
     }
 
-    return unique.sort(
-      (a, b) =>
+    const orderMap = new Map<string, number>();
+    customOrder.forEach((id, idx) => orderMap.set(id, idx));
+
+    return unique.sort((a, b) => {
+      const idxA = orderMap.get(a.id);
+      const idxB = orderMap.get(b.id);
+      if (idxA !== undefined && idxB !== undefined) return idxA - idxB;
+      // Newly added projects not yet in customOrder appear at the top
+      if (idxA === undefined && idxB !== undefined) return -1;
+      if (idxA !== undefined && idxB === undefined) return 1;
+      return (
         new Date(b.publish_date).getTime() - new Date(a.publish_date).getTime()
-    );
+      );
+    });
   } catch {
     return [...allVideoProjects].sort(
       (a, b) =>

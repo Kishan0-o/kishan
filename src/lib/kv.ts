@@ -3,6 +3,8 @@ import type { VideoProject } from "@/types/videos";
 
 const KV_KEY = "extra_projects_v2";
 const HIDDEN_KEY = "hidden_project_ids_v2";
+const ORDER_KEY = "project_order_v2";
+const CATEGORY_OVERRIDES_KEY = "category_overrides_v2";
 
 function getRedis(): Redis | null {
   const url = process.env.KV_REST_API_URL;
@@ -87,4 +89,44 @@ export async function deleteProjectEverywhere(id: string): Promise<void> {
   } else {
     await hideProjectId(id);
   }
+}
+
+export async function getProjectOrder(): Promise<string[]> {
+  const redis = getRedis();
+  if (!redis) return [];
+
+  const data = await redis.get<string[]>(ORDER_KEY);
+  return Array.isArray(data) ? data : [];
+}
+
+export async function saveProjectOrder(order: string[]): Promise<void> {
+  const redis = getRedis();
+  if (!redis) {
+    throw new Error(
+      "Database not connected. Add KV_REST_API_URL and KV_REST_API_TOKEN in Vercel."
+    );
+  }
+
+  await redis.set(ORDER_KEY, order);
+}
+
+export async function getCategoryOverrides(): Promise<Record<string, string[]>> {
+  const redis = getRedis();
+  if (!redis) return {};
+
+  const data = await redis.get<Record<string, string[]>>(CATEGORY_OVERRIDES_KEY);
+  return data && typeof data === "object" ? data : {};
+}
+
+export async function saveCategoryOverrides(
+  overrides: Record<string, string[]>
+): Promise<void> {
+  const redis = getRedis();
+  if (!redis) {
+    throw new Error(
+      "Database not connected. Add KV_REST_API_URL and KV_REST_API_TOKEN in Vercel."
+    );
+  }
+
+  await redis.set(CATEGORY_OVERRIDES_KEY, overrides);
 }

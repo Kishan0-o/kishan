@@ -1,7 +1,11 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allVideoProjects } from "@/db/projects";
-import { getExtraProjects, getHiddenProjectIds } from "@/lib/kv";
+import {
+  getExtraProjects,
+  getHiddenProjectIds,
+  getCategoryOverrides,
+} from "@/lib/kv";
 import ProjectDetails from "@/components/project-details";
 
 async function findProject(id: string) {
@@ -10,12 +14,22 @@ async function findProject(id: string) {
     if (hiddenIds.includes(id)) return undefined;
   } catch {}
 
+  const overrides = await getCategoryOverrides().catch(
+    () => ({} as Record<string, string[]>)
+  );
+
+  const applyOverride = <T extends { id: string; category: string[] }>(p: T): T => {
+    const cats = overrides[p.id];
+    return Array.isArray(cats) && cats.length > 0 ? { ...p, category: cats } : p;
+  };
+
   const builtIn = allVideoProjects.find((p) => p.id === id);
-  if (builtIn) return builtIn;
+  if (builtIn) return applyOverride(builtIn);
 
   try {
     const extras = await getExtraProjects().catch(() => []);
-    return extras.find((p) => p.id === id);
+    const found = extras.find((p) => p.id === id);
+    return found ? applyOverride(found) : undefined;
   } catch {
     return undefined;
   }
