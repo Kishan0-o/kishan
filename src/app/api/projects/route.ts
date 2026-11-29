@@ -1,7 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { addExtraProject, getExtraProjects, deleteProjectEverywhere } from "@/lib/kv";
 import { extractYouTubeId } from "@/lib/helper";
 import type { VideoProject } from "@/types/videos";
+
+function slugifyId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function isDirectVideoUrl(url: string): boolean {
+  return (
+    url.startsWith("/") ||
+    /\.(mp4|mov|webm|m4v)(\?.*)?$/i.test(url) ||
+    url.includes(".r2.dev/")
+  );
+}
 
 export async function GET() {
   try {
@@ -23,6 +41,7 @@ export async function POST(req: NextRequest) {
       password,
       video_title,
       video_link,
+      cover_image,
       video_description,
       client_name,
       client_image,
@@ -50,16 +69,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const videoId = extractYouTubeId(video_link);
-    if (!videoId) {
+    const youtubeId = extractYouTubeId(video_link);
+    const isDirect = isDirectVideoUrl(video_link);
+
+    if (!youtubeId && !isDirect) {
       return NextResponse.json(
-        { error: "Couldn't find a valid YouTube video ID in that link." },
+        { error: "Provide a valid Cloudflare R2 / MP4 video link or YouTube link." },
         { status: 400 }
       );
     }
 
+    const projectId =
+      youtubeId || `${slugifyId(video_title) || "video"}-${Date.now().toString(36)}`;
+
+    const resolvedCover =
+      typeof cover_image === "string" && cover_image.trim()
+        ? cover_image.trim()
+        : youtubeId || "";
+
     const newProject: VideoProject = {
-      id: videoId,
+      id: projectId,
       video_title,
       video_description: video_description || "",
       tags: Array.isArray(tags)
@@ -67,22 +96,18 @@ export async function POST(req: NextRequest) {
         : typeof tags === "string" && tags.trim()
         ? tags.split(",").map((t: string) => t.trim())
         : [],
-      cover_image: videoId,
+      cover_image: resolvedCover,
       publish_date: new Date().toISOString().split("T")[0],
       client_name: client_name || "Personal Project",
-      // Default to the RaazMD logo when no client image is supplied, since
-      // every project on this site is for the same client. Previously this
-      // fell back to a generic placeholder icon, which is why new projects
-      // showed a blank/gradient icon instead of the RaazMD logo.
       client_image: client_image || "/companies/RaazMD.png",
       client_feedback: "",
       video_link,
       project_images: [],
-      category: Array.isArray(category)
+      category: Array.isArray(category) && category.length > 0
         ? category
         : typeof category === "string" && category.trim()
         ? category.split(",").map((c: string) => c.trim())
-        : ["Featured"],
+        : ["UGC & DTC Ads"],
       duration: duration || undefined,
       software_used: Array.isArray(software_used)
         ? software_used
@@ -92,6 +117,8 @@ export async function POST(req: NextRequest) {
     };
 
     const updated = await addExtraProject(newProject);
+    revalidatePath("/");
+    revalidatePath(`/project/${newProject.id}`);
 
     return NextResponse.json({ success: true, project: newProject, total: updated.length });
   } catch (error) {
@@ -125,6 +152,8 @@ export async function DELETE(req: NextRequest) {
     }
 
     await deleteProjectEverywhere(id);
+    revalidatePath("/");
+    revalidatePath(`/project/${id}`);
 
     return NextResponse.json({ success: true });
   } catch (error) {

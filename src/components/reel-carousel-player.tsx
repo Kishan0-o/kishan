@@ -330,11 +330,16 @@ export default function ReelCarouselPlayer({
         }`}
       >
         {variations.map((item, idx) => {
-          const thumbSrc = item.cover_image.startsWith("/")
-            ? item.cover_image
-            : `https://img.youtube.com/vi/${item.cover_image}/maxresdefault.jpg`;
           const isLocal =
-            item.video_link.startsWith("/") || item.video_link.endsWith(".mp4");
+            item.video_link.startsWith("/") ||
+            /\.(mp4|mov|webm|m4v)(\?.*)?$/i.test(item.video_link) ||
+            item.video_link.includes(".r2.dev/");
+          const thumbSrc =
+            item.cover_image.startsWith("/") || item.cover_image.startsWith("http")
+              ? item.cover_image
+              : !isLocal && item.cover_image
+              ? `https://img.youtube.com/vi/${item.cover_image}/maxresdefault.jpg`
+              : "";
           const isActiveSlide = idx === activeIndex;
           const isNearSlide = Math.abs(idx - activeIndex) <= 1;
           const slideStarted = Boolean(startedSlides[idx]);
@@ -348,7 +353,7 @@ export default function ReelCarouselPlayer({
               key={item.id || idx}
               className="relative w-full h-full shrink-0 overflow-hidden bg-black"
             >
-              {isNearSlide && (
+              {isNearSlide && thumbSrc ? (
                 <Image
                   src={thumbSrc}
                   alt={`${title}${item.label ? ` — ${item.label}` : ""}`}
@@ -367,7 +372,15 @@ export default function ReelCarouselPlayer({
                       : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                   }
                 />
-              )}
+              ) : isNearSlide && isLocal && !shouldMountVideo ? (
+                <video
+                  src={`${item.video_link}#t=0.1`}
+                  preload="metadata"
+                  muted
+                  playsInline
+                  className={`w-full h-full ${fitClass} pointer-events-none`}
+                />
+              ) : null}
 
               {shouldMountVideo ? (
                 <video
@@ -375,7 +388,7 @@ export default function ReelCarouselPlayer({
                     videoRefs.current[idx] = el;
                   }}
                   src={item.video_link}
-                  poster={thumbSrc}
+                  poster={thumbSrc || undefined}
                   autoPlay={isActiveSlide && isPlaying}
                   loop
                   playsInline

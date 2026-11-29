@@ -43,9 +43,12 @@ export async function generateMetadata({
     };
   }
 
-  const imageUrl = project.cover_image.startsWith("/")
-    ? project.cover_image
-    : `https://img.youtube.com/vi/${project.cover_image}/maxresdefault.jpg`;
+  const imageUrl =
+    project.cover_image.startsWith("/") || project.cover_image.startsWith("http")
+      ? project.cover_image
+      : project.cover_image
+      ? `https://img.youtube.com/vi/${project.cover_image}/maxresdefault.jpg`
+      : "/og-image.png";
 
   return {
     title: `${project.video_title} | Kishan Portfolio`,
