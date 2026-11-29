@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowDown } from "lucide-react";
 import MagneticButton from "./magnetic-button";
 
 import { useLenis } from "lenis/react";
@@ -79,17 +78,6 @@ export default function Hero() {
                         </a>
                     </MagneticButton>
                 </div>
-            </div>
-
-            {/* Scroll Indicator */}
-            <div className="absolute bottom-8 sm:bottom-12 left-1/2 -translate-x-1/2">
-                <button
-                    onClick={scrollToProjects}
-                    className="flex flex-col items-center gap-3 text-white/40 hover:text-white transition-colors duration-500"
-                >
-                    <span className="text-[9px] sm:text-[10px] tracking-[0.3em] uppercase font-medium">Scroll</span>
-                    <ArrowDown className="animate-bounce" size={18} strokeWidth={1.5} />
-                </button>
             </div>
         </section>
     );
